@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>色栅台 · SDR 视频校样</title>
+<link rel="stylesheet" href="/assets/workspace.css">
+<link rel="stylesheet" href="/assets/instruments.css">
+<script type="module" src="/assets/station.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><h1>色栅台</h1><span>SDR 视频校样</span></div></div>
+  <div class="library"><label for="material">素材</label><select id="material"></select><label class="button" for="clip-file">载入 Y4M</label><input class="visually-hidden" id="clip-file" type="file" accept=".y4m"></div>
+  <a class="button quiet" href="#handoff">交接与复核 ↓</a>
+</header>
+<main>
+  <section class="settings" aria-label="编码解释">
+    <div class="field"><label for="sm">原片矩阵</label><select id="sm"><option value="601">BT.601</option><option value="709">BT.709</option></select></div>
+    <div class="field"><label for="sr">原片量程</label><select id="sr"><option value="studio">演播</option><option value="full">全幅</option></select></div>
+    <span class="settings-arrow" aria-hidden="true">→</span>
+    <div class="field"><label for="tm">目标矩阵</label><select id="tm"><option value="709">BT.709</option><option value="601">BT.601</option></select></div>
+    <div class="field"><label for="tr">目标量程</label><select id="tr"><option value="studio">演播</option><option value="full">全幅</option></select></div>
+    <button id="apply" class="button luminous" disabled>应用解释</button>
+    <div id="clip-info" class="format mono"></div>
+  </section>
+  <p id="status" class="status" aria-live="polite">正在载入样片</p>
+  <div class="desk">
+    <section class="panel pictures" aria-label="双联校样">
+      <div class="panel-title"><h2>双联校样</h2><label class="toggle"><input id="mask-toggle" type="checkbox"> 标记异常</label></div>
+      <div class="monitors">
+        <figure><figcaption><span class="dot source-dot"></span> 原片解释</figcaption><div id="source-stage" class="screen"><img alt="当前原片解释画格" draggable="false"><span id="roi-overlay" hidden></span></div></figure>
+        <figure><figcaption><span class="dot target-dot"></span> <span id="target-label">目标回读</span></figcaption><div id="target-stage" class="screen"><img alt="当前目标回读画格" draggable="false"></div></figure>
+      </div>
+      <div class="transport" aria-label="画格定位">
+        <button id="play" class="button" disabled>播放</button>
+        <button id="prev" class="button step" aria-label="上一格" disabled>‹</button>
+        <button id="next" class="button step" aria-label="下一格" disabled>›</button>
+        <input id="timeline" type="range" min="0" max="0" value="0" aria-label="画格编号" disabled>
+        <output id="position" class="mono">—</output>
+      </div>
+    </section>
+    <section class="panel scope" aria-label="码值示波">
+      <div class="panel-title"><h2>亮度示波</h2><span id="scope-area" class="minor">全画</span></div>
+      <canvas id="wave" width="600" height="300" role="img" aria-label="原片和目标亮度码值按横向位置分布"></canvas>
+      <div class="legend"><span><i class="dot source-dot"></i> 原片</span><span><i class="dot target-dot"></i> 目标</span><span>虚线：原片量程边界</span></div>
+      <table class="channels"><thead><tr><th>分量</th><th>原片</th><th>目标</th><th>原片越界</th></tr></thead><tbody id="channels"></tbody></table>
+    </section>
+    <section class="panel interactive">
+      <div class="panel-title"><h2>采样与扫描</h2><span class="minor">点击画面读取单像素</span></div>
+      <div class="tools">
+        <form id="region" class="action-set"><strong>选区</strong><div class="inputs"><label>左<input required type="number" id="x0" min="0"></label><label>上<input required type="number" id="y0" min="0"></label><label>右<input required type="number" id="x1" min="1"></label><label>下<input required type="number" id="y1" min="1"></label></div><button class="button" type="submit">应用选区</button><button class="text-button" type="button" id="whole">全画</button></form>
+        <form id="interval" class="action-set"><strong>画格区间</strong><div class="inputs"><label>起格<input required type="number" id="start" min="0" value="0"></label><label>止格（不含）<input required type="number" id="stop" min="1" value="1"></label></div><button class="button" type="submit">扫描区间</button></form>
+      </div>
+      <div id="hits" class="hits" aria-live="polite"></div>
+    </section>
+    <section class="panel pixel"><div class="panel-title"><h2>像素探针</h2><span id="probe-point" class="minor mono">—</span></div><div id="probe-result" class="probe-content">等待采样</div></section>
+  </div>
+  <section class="panel handoff" id="handoff">
+    <div class="panel-title"><h2>交接与复核</h2><span class="minor">交接采用当前画格区间的全幅画面</span></div>
+    <div class="handoff-body"><button id="master" class="button luminous" disabled>生成交接包</button><label class="button" for="receipt-file">复核 ZIP</label><input class="visually-hidden" id="receipt-file" type="file" accept=".zip"><div id="receipt-info" aria-live="polite"></div></div>
+    <div id="history" class="history"></div>
+  </section>
+</main>
+</body>
+</html>

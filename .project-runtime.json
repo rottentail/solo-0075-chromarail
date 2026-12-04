@@ -1,0 +1,54 @@
+{
+  "language": "Python 3.11+ / HTML / CSS / JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q chromarail",
+  "workflow_checks": [
+    {
+      "workflow_id": "source",
+      "command": "python3 -m chromarail walkthrough source"
+    },
+    {
+      "workflow_id": "interpret",
+      "command": "python3 -m chromarail walkthrough interpret"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m chromarail walkthrough compare"
+    },
+    {
+      "workflow_id": "diagnostic",
+      "command": "python3 -m chromarail walkthrough diagnostic"
+    },
+    {
+      "workflow_id": "scope",
+      "command": "python3 -m chromarail walkthrough scope"
+    },
+    {
+      "workflow_id": "probe",
+      "command": "python3 -m chromarail walkthrough probe"
+    },
+    {
+      "workflow_id": "scan",
+      "command": "python3 -m chromarail walkthrough scan"
+    },
+    {
+      "workflow_id": "master",
+      "command": "python3 -m chromarail walkthrough master"
+    },
+    {
+      "workflow_id": "reopen",
+      "command": "python3 -m chromarail walkthrough reopen"
+    },
+    {
+      "workflow_id": "receipt",
+      "command": "python3 -m chromarail walkthrough receipt"
+    }
+  ]
+}

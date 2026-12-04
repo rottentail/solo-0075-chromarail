@@ -1,0 +1,370 @@
+{
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "http",
+      "path": "chromarail/http.py",
+      "responsibility": "HTTP 与静态资源入口，负责请求类型和响应"
+    },
+    {
+      "id": "workstation",
+      "path": "chromarail/workstation.py",
+      "responsibility": "解释、工作区、读数与媒体交接的应用服务"
+    },
+    {
+      "id": "format",
+      "path": "chromarail/format.py",
+      "responsibility": "格式标记、码流边界和料头输出"
+    },
+    {
+      "id": "clip",
+      "path": "chromarail/clip.py",
+      "responsibility": "原始媒体字节、逐格索引与素材身份"
+    },
+    {
+      "id": "vault",
+      "path": "chromarail/vault.py",
+      "responsibility": "本机不可变字节记录的存档和索引"
+    },
+    {
+      "id": "revision",
+      "path": "chromarail/revision.py",
+      "responsibility": "从来源和两个编码档产生可复用的解释编号"
+    },
+    {
+      "id": "encoding",
+      "path": "chromarail/encoding.py",
+      "responsibility": "编码档、码值范围和写入标签"
+    },
+    {
+      "id": "color",
+      "path": "chromarail/color.py",
+      "responsibility": "非线性矩阵、裁剪方向和量化"
+    },
+    {
+      "id": "geometry",
+      "path": "chromarail/geometry.py",
+      "responsibility": "源画幅坐标及半开区间"
+    },
+    {
+      "id": "clock",
+      "path": "chromarail/clock.py",
+      "responsibility": "源画格有理时钟"
+    },
+    {
+      "id": "render",
+      "path": "chromarail/render.py",
+      "responsibility": "双联校样和异常位图"
+    },
+    {
+      "id": "png",
+      "path": "chromarail/png.py",
+      "responsibility": "浏览器 PNG 位图编码"
+    },
+    {
+      "id": "scope",
+      "path": "chromarail/scope.py",
+      "responsibility": "按选区生成原片和目标分布"
+    },
+    {
+      "id": "histogram",
+      "path": "chromarail/histogram.py",
+      "responsibility": "分量码值直方及上下界"
+    },
+    {
+      "id": "waveform",
+      "path": "chromarail/waveform.py",
+      "responsibility": "横向桶与 Y′ 联合计数"
+    },
+    {
+      "id": "probe",
+      "path": "chromarail/probe.py",
+      "responsibility": "单点源值、目标和两类异常"
+    },
+    {
+      "id": "diagnostics",
+      "path": "chromarail/diagnostics.py",
+      "responsibility": "区间扫描使用的三类画格计数"
+    },
+    {
+      "id": "scan",
+      "path": "chromarail/scan.py",
+      "responsibility": "有理帧坐标下的读数序列"
+    },
+    {
+      "id": "swatch",
+      "path": "chromarail/swatch.py",
+      "responsibility": "演示信号码、合成图案与漂移"
+    },
+    {
+      "id": "master",
+      "path": "chromarail/master.py",
+      "responsibility": "选区间后物化目标媒体及凭条"
+    },
+    {
+      "id": "recode",
+      "path": "chromarail/recode.py",
+      "responsibility": "三平面整格编码"
+    },
+    {
+      "id": "receipt",
+      "path": "chromarail/receipt.py",
+      "responsibility": "从独立包验证信号事实"
+    },
+    {
+      "id": "records",
+      "path": "chromarail/records.py",
+      "responsibility": "稳定序列化与摘要计算"
+    },
+    {
+      "id": "bundle",
+      "path": "chromarail/bundle.py",
+      "responsibility": "包内两个成员的稳定写入"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "source",
+      "name": "素材登记",
+      "entry": "POST /api/clips",
+      "success": "同字节同编号",
+      "failure": "拒绝截断或超容量",
+      "verification": "python3 -m chromarail walkthrough source",
+      "steps": [
+        "格式标记、码流边界和料头输出",
+        "原始媒体字节、逐格索引与素材身份",
+        "本机不可变字节记录的存档和索引",
+        "演示信号码、合成图案与漂移"
+      ],
+      "module_ids": [
+        "format",
+        "clip",
+        "vault",
+        "swatch"
+      ]
+    },
+    {
+      "id": "interpret",
+      "name": "编码解释",
+      "entry": "POST /api/interpretations",
+      "success": "新解释可重开",
+      "failure": "非法编码档返回 400",
+      "verification": "python3 -m chromarail walkthrough interpret",
+      "steps": [
+        "原始媒体字节、逐格索引与素材身份",
+        "从来源和两个编码档产生可复用的解释编号",
+        "稳定序列化与摘要计算",
+        "编码档、码值范围和写入标签",
+        "本机不可变字节记录的存档和索引"
+      ],
+      "module_ids": [
+        "clip",
+        "revision",
+        "records",
+        "encoding",
+        "vault"
+      ]
+    },
+    {
+      "id": "compare",
+      "name": "双联校样",
+      "entry": "POST /api/interpretations/{id}/image",
+      "success": "原片与目标回读同格",
+      "failure": "越界画格返回 400",
+      "verification": "python3 -m chromarail walkthrough compare",
+      "steps": [
+        "原始媒体字节、逐格索引与素材身份",
+        "编码档、码值范围和写入标签",
+        "非线性矩阵、裁剪方向和量化",
+        "双联校样和异常位图",
+        "浏览器 PNG 位图编码"
+      ],
+      "module_ids": [
+        "clip",
+        "encoding",
+        "color",
+        "render",
+        "png"
+      ]
+    },
+    {
+      "id": "diagnostic",
+      "name": "异常标记",
+      "entry": "POST /api/interpretations/{id}/image (mask)",
+      "success": "同位置颜色区分异常类",
+      "failure": "非法画格返回 400",
+      "verification": "python3 -m chromarail walkthrough diagnostic",
+      "steps": [
+        "原始媒体字节、逐格索引与素材身份",
+        "非线性矩阵、裁剪方向和量化",
+        "双联校样和异常位图",
+        "浏览器 PNG 位图编码"
+      ],
+      "module_ids": [
+        "clip",
+        "color",
+        "render",
+        "png"
+      ]
+    },
+    {
+      "id": "scope",
+      "name": "选区示波",
+      "entry": "POST /api/interpretations/{id}/scope",
+      "success": "两个档位的分布与波形",
+      "failure": "空选区返回 400",
+      "verification": "python3 -m chromarail walkthrough scope",
+      "steps": [
+        "原始媒体字节、逐格索引与素材身份",
+        "源画幅坐标及半开区间",
+        "非线性矩阵、裁剪方向和量化",
+        "按选区生成原片和目标分布",
+        "分量码值直方及上下界",
+        "横向桶与 Y′ 联合计数",
+        "源画格有理时钟"
+      ],
+      "module_ids": [
+        "clip",
+        "geometry",
+        "color",
+        "scope",
+        "histogram",
+        "waveform",
+        "clock"
+      ]
+    },
+    {
+      "id": "probe",
+      "name": "像素探针",
+      "entry": "POST /api/interpretations/{id}/pick",
+      "success": "单点前后码和裁剪方向",
+      "failure": "采样画幅外返回 400",
+      "verification": "python3 -m chromarail walkthrough probe",
+      "steps": [
+        "原始媒体字节、逐格索引与素材身份",
+        "源画幅坐标及半开区间",
+        "非线性矩阵、裁剪方向和量化",
+        "单点源值、目标和两类异常",
+        "源画格有理时钟"
+      ],
+      "module_ids": [
+        "clip",
+        "geometry",
+        "color",
+        "probe",
+        "clock"
+      ]
+    },
+    {
+      "id": "scan",
+      "name": "区间扫描",
+      "entry": "POST /api/interpretations/{id}/scan",
+      "success": "区间画格和有理时刻有明确异常计数",
+      "failure": "空区间返回 400",
+      "verification": "python3 -m chromarail walkthrough scan",
+      "steps": [
+        "原始媒体字节、逐格索引与素材身份",
+        "源画幅坐标及半开区间",
+        "区间扫描使用的三类画格计数",
+        "有理帧坐标下的读数序列",
+        "非线性矩阵、裁剪方向和量化",
+        "源画格有理时钟"
+      ],
+      "module_ids": [
+        "clip",
+        "geometry",
+        "diagnostics",
+        "scan",
+        "color",
+        "clock"
+      ]
+    },
+    {
+      "id": "master",
+      "name": "交接生成",
+      "entry": "POST /api/interpretations/{id}/master",
+      "success": "确定的 ZIP 内容和完整码流",
+      "failure": "区间越界被拒",
+      "verification": "python3 -m chromarail walkthrough master",
+      "steps": [
+        "原始媒体字节、逐格索引与素材身份",
+        "选区间后物化目标媒体及凭条",
+        "源画幅坐标及半开区间",
+        "三平面整格编码",
+        "稳定序列化与摘要计算",
+        "包内两个成员的稳定写入",
+        "本机不可变字节记录的存档和索引"
+      ],
+      "module_ids": [
+        "clip",
+        "master",
+        "geometry",
+        "recode",
+        "records",
+        "bundle",
+        "vault"
+      ]
+    },
+    {
+      "id": "reopen",
+      "name": "历史取件",
+      "entry": "GET /api/masters/{id}",
+      "success": "后续解释编辑保持旧包字节",
+      "failure": "未知编号返回 404",
+      "verification": "python3 -m chromarail walkthrough reopen",
+      "steps": [
+        "HTTP 与静态资源入口，负责请求类型和响应",
+        "解释、工作区、读数与媒体交接的应用服务",
+        "本机不可变字节记录的存档和索引",
+        "从来源和两个编码档产生可复用的解释编号",
+        "选区间后物化目标媒体及凭条"
+      ],
+      "module_ids": [
+        "http",
+        "workstation",
+        "vault",
+        "revision",
+        "master"
+      ]
+    },
+    {
+      "id": "receipt",
+      "name": "接收复核",
+      "entry": "POST /api/receipts",
+      "success": "读取凭条、视频及真实码值",
+      "failure": "具有一致摘要但含超量程码值的 ZIP 被拒",
+      "verification": "python3 -m chromarail walkthrough receipt",
+      "steps": [
+        "从独立包验证信号事实",
+        "格式标记、码流边界和料头输出",
+        "原始媒体字节、逐格索引与素材身份",
+        "稳定序列化与摘要计算",
+        "包内两个成员的稳定写入",
+        "编码档、码值范围和写入标签",
+        "源画格有理时钟"
+      ],
+      "module_ids": [
+        "receipt",
+        "format",
+        "clip",
+        "records",
+        "bundle",
+        "encoding",
+        "clock"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "time_semantics",
+      "policy_rules",
+      "versioning_audit",
+      "lineage",
+      "capacity",
+      "idempotency",
+      "export_freeze",
+      "snapshot_consistency",
+      "error_propagation"
+    ]
+  }
+}

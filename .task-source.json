@@ -1,0 +1,2797 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "游戏、图形与多媒体",
+  "project_subdirection": "音视频处理",
+  "supported_task_types": [
+    "功能开发",
+    "功能优化",
+    "质量保障",
+    "代码重构",
+    "技术讨论"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "有独立的图卡标定、时空信号、像素派生、编码读写交界。",
+      "source_anchors": [
+        "chromarail/swatch.py",
+        "chromarail/color.py",
+        "chromarail/geometry.py",
+        "chromarail/recode.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "必验正常路径与真实拒收通过，未证实可准入的基线缺陷。",
+      "source_anchors": [
+        "chromarail/walkthrough.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "多类读数共享源解释，但输出职责对投影、比对和批量消费使用不同事实。",
+      "source_anchors": [
+        "chromarail/color.py",
+        "chromarail/scope.py",
+        "chromarail/probe.py",
+        "chromarail/diagnostics.py",
+        "chromarail/recode.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "可沿现有选区示波、区间扫描及单点读数演进可见行为。",
+      "source_anchors": [
+        "chromarail/scope.py",
+        "chromarail/scan.py",
+        "chromarail/probe.py",
+        "chromarail/web/station.js"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "生产只依赖 Python 标准库，尚无已验证且有独立用户收益的迁移目标。",
+      "source_anchors": [
+        "chromarail/server.py",
+        "chromarail/format.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "实际交接与示波、探针均有可独立构造的码值与量化事实。",
+      "source_anchors": [
+        "chromarail/walkthrough.py",
+        "chromarail/receipt.py",
+        "chromarail/master.py",
+        "chromarail/color.py"
+      ]
+    },
+    "项目维护": {
+      "status": "unsupported",
+      "reason": "操作与格式已有成文资料，未发现达到困难级并独立于设计讨论的维护交付。",
+      "source_anchors": [
+        "chromarail/format.py",
+        "chromarail/receipt.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "可用生成与实包复核比较原始见证、摘要与独立信号判定，确定交接边界。",
+      "source_anchors": [
+        "chromarail/master.py",
+        "chromarail/receipt.py",
+        "chromarail/records.py",
+        "chromarail/encoding.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "unsupported",
+      "reason": "现有越界、截断、摘要矛盾例可直接判别，缺少难度足够的独立误判事故；分析槽留给交接取舍。",
+      "source_anchors": [
+        "chromarail/walkthrough.py",
+        "chromarail/receipt.py",
+        "chromarail/diagnostics.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "本机单进程工作面没有独立的媒体部署恢复或发布负载场景。",
+      "source_anchors": [
+        "chromarail/server.py",
+        "chromarail/vault.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "现有可判别场景最自然归于校样功能、验收或接收决策，暂无独立交接素材综合任务。",
+      "source_anchors": [
+        "chromarail/master.py",
+        "chromarail/swatch.py",
+        "chromarail/receipt.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "代码重构": 15,
+      "技术讨论": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "clip",
+      "label": "源片",
+      "relations": [
+        "workflow.source"
+      ],
+      "invariants": [
+        "帧偏移只在完整三平面到齐后公布"
+      ]
+    },
+    {
+      "id": "clock",
+      "label": "有理时刻",
+      "relations": [
+        "workflow.scan"
+      ],
+      "invariants": [
+        "画格时刻由帧号和分数帧率决定"
+      ]
+    },
+    {
+      "id": "roi",
+      "label": "矩形窗",
+      "relations": [
+        "workflow.scope"
+      ],
+      "invariants": [
+        "统计包含左上边界而不包含右下边界"
+      ]
+    },
+    {
+      "id": "encoding",
+      "label": "档位",
+      "relations": [
+        "workflow.interpret"
+      ],
+      "invariants": [
+        "源解释与目标编码明确区分"
+      ]
+    },
+    {
+      "id": "sample",
+      "label": "源像素",
+      "relations": [
+        "workflow.probe"
+      ],
+      "invariants": [
+        "码值越界和显示裁剪分别判定"
+      ]
+    },
+    {
+      "id": "recode",
+      "label": "目标平面",
+      "relations": [
+        "workflow.master"
+      ],
+      "invariants": [
+        "目标码值取整后仍属于目标范围"
+      ]
+    },
+    {
+      "id": "mask",
+      "label": "异常遮罩",
+      "relations": [
+        "workflow.diagnostic"
+      ],
+      "invariants": [
+        "码值越界比显示裁剪颜色优先"
+      ]
+    },
+    {
+      "id": "histogram",
+      "label": "通道分布",
+      "relations": [
+        "workflow.scope"
+      ],
+      "invariants": [
+        "通道原值每像素一次"
+      ]
+    },
+    {
+      "id": "waveform",
+      "label": "亮度波形",
+      "relations": [
+        "workflow.scope"
+      ],
+      "invariants": [
+        "横向列压缩仍保留每像素贡献"
+      ]
+    },
+    {
+      "id": "scan",
+      "label": "逐帧异常",
+      "relations": [
+        "workflow.scan"
+      ],
+      "invariants": [
+        "源超限与裁剪并集不会双计"
+      ]
+    },
+    {
+      "id": "revision",
+      "label": "编码解释",
+      "relations": [
+        "workflow.interpret"
+      ],
+      "invariants": [
+        "同源和设置生成同一记录"
+      ]
+    },
+    {
+      "id": "master",
+      "label": "已完成交接",
+      "relations": [
+        "workflow.master"
+      ],
+      "invariants": [
+        "完整画幅播放，目标码值由选定区间生成"
+      ]
+    },
+    {
+      "id": "receipt",
+      "label": "接收证据",
+      "relations": [
+        "workflow.receipt"
+      ],
+      "invariants": [
+        "摘要正确也需实际码值合法"
+      ]
+    },
+    {
+      "id": "swatch",
+      "label": "合成样带",
+      "relations": [
+        "workflow.source"
+      ],
+      "invariants": [
+        "移动窄斑具有确定的源坐标与码值"
+      ]
+    },
+    {
+      "id": "raster",
+      "label": "校样位图",
+      "relations": [
+        "workflow.compare"
+      ],
+      "invariants": [
+        "显示模拟离开无损目标信号域"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "clip",
+      "states": [
+        "未登记",
+        "已登记",
+        "被拒"
+      ],
+      "transitions": [
+        "未登记->已登记",
+        "未登记->被拒"
+      ],
+      "invariants": [
+        "无效字节没有身份记录"
+      ]
+    },
+    {
+      "subject": "scan",
+      "states": [
+        "未扫描",
+        "扫描中",
+        "已呈示",
+        "作废"
+      ],
+      "transitions": [
+        "未扫描->扫描中",
+        "扫描中->已呈示",
+        "扫描中->作废",
+        "已呈示->作废"
+      ],
+      "invariants": [
+        "解释或选区变化使旧扫描失去显示资格"
+      ]
+    },
+    {
+      "subject": "master",
+      "states": [
+        "待生成",
+        "转换中",
+        "已存档",
+        "失败"
+      ],
+      "transitions": [
+        "待生成->转换中",
+        "转换中->已存档",
+        "转换中->失败"
+      ],
+      "invariants": [
+        "目录只索引已完成 ZIP"
+      ]
+    },
+    {
+      "subject": "receipt",
+      "states": [
+        "未复核",
+        "结构可读",
+        "已通过",
+        "被拒"
+      ],
+      "transitions": [
+        "未复核->结构可读",
+        "未复核->被拒",
+        "结构可读->已通过",
+        "结构可读->被拒"
+      ],
+      "invariants": [
+        "摘要与真实码值均通过才返回报告"
+      ]
+    },
+    {
+      "subject": "transport",
+      "states": [
+        "暂停",
+        "播放",
+        "触达末帧"
+      ],
+      "transitions": [
+        "暂停->播放",
+        "播放->暂停",
+        "播放->触达末帧",
+        "触达末帧->暂停"
+      ],
+      "invariants": [
+        "浏览位置始终限制在源画格范围"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "输入信号解释",
+      "occupied_by": [
+        "interpret"
+      ],
+      "available": false
+    },
+    {
+      "family": "码值复核",
+      "occupied_by": [
+        "scope",
+        "probe",
+        "scan"
+      ],
+      "available": false
+    },
+    {
+      "family": "视频交接",
+      "occupied_by": [
+        "master",
+        "receipt"
+      ],
+      "available": false
+    },
+    {
+      "family": "独立像素派生",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "时空区域判别",
+      "occupied_by": [],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "clip-boundary",
+      "anchor": "chromarail/format.py",
+      "entry": "parse",
+      "distinct_outcome": "按声明帧形解释扩展信号",
+      "mechanism": "lineage",
+      "source_anchors": [
+        "chromarail/format.py",
+        "chromarail/clip.py",
+        "chromarail/swatch.py"
+      ]
+    },
+    {
+      "id": "clock-boundary",
+      "anchor": "chromarail/clock.py",
+      "entry": "timestamp",
+      "distinct_outcome": "派生保持源时间的外部 cue",
+      "mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/clock.py",
+        "chromarail/geometry.py",
+        "chromarail/scan.py"
+      ]
+    },
+    {
+      "id": "roi-boundary",
+      "anchor": "chromarail/geometry.py",
+      "entry": "indices",
+      "distinct_outcome": "在局部区域做空间标定",
+      "mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/geometry.py",
+        "chromarail/scope.py",
+        "chromarail/diagnostics.py"
+      ]
+    },
+    {
+      "id": "encoding-boundary",
+      "anchor": "chromarail/encoding.py",
+      "entry": "encoding",
+      "distinct_outcome": "加入信号解释的可控新来源",
+      "mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/encoding.py",
+        "chromarail/revision.py",
+        "chromarail/color.py"
+      ]
+    },
+    {
+      "id": "sample-boundary",
+      "anchor": "chromarail/color.py",
+      "entry": "sample",
+      "distinct_outcome": "从色差空间估计独立派生画面",
+      "mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/color.py",
+        "chromarail/probe.py"
+      ]
+    },
+    {
+      "id": "recode-boundary",
+      "anchor": "chromarail/recode.py",
+      "entry": "target_frame",
+      "distinct_outcome": "为更高源精度增加量化交付",
+      "mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/recode.py",
+        "chromarail/color.py",
+        "chromarail/master.py",
+        "chromarail/render.py"
+      ]
+    },
+    {
+      "id": "mask-boundary",
+      "anchor": "chromarail/render.py",
+      "entry": "image",
+      "distinct_outcome": "输出另一种像素级复核图层",
+      "mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/render.py",
+        "chromarail/probe.py",
+        "chromarail/color.py"
+      ]
+    },
+    {
+      "id": "histogram-boundary",
+      "anchor": "chromarail/histogram.py",
+      "entry": "measure",
+      "distinct_outcome": "以区域分布开展独立的信号计量",
+      "mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/histogram.py",
+        "chromarail/scope.py"
+      ]
+    },
+    {
+      "id": "waveform-boundary",
+      "anchor": "chromarail/waveform.py",
+      "entry": "Waveform",
+      "distinct_outcome": "在空间仪表中增加独立参照",
+      "mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/waveform.py",
+        "chromarail/scope.py",
+        "chromarail/web/scopes.js"
+      ]
+    },
+    {
+      "id": "scan-boundary",
+      "anchor": "chromarail/scan.py",
+      "entry": "count_frame",
+      "distinct_outcome": "加入亮暗闪变证据的时空判别",
+      "mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/scan.py",
+        "chromarail/diagnostics.py",
+        "chromarail/clock.py"
+      ]
+    },
+    {
+      "id": "revision-boundary",
+      "anchor": "chromarail/revision.py",
+      "entry": "create",
+      "distinct_outcome": "串接有审阅意义的新解释签注",
+      "mechanism": "versioning_audit",
+      "source_anchors": [
+        "chromarail/revision.py",
+        "chromarail/records.py",
+        "chromarail/vault.py"
+      ]
+    },
+    {
+      "id": "master-boundary",
+      "anchor": "chromarail/master.py",
+      "entry": "materialize",
+      "distinct_outcome": "交付新校准成分与画格对应",
+      "mechanism": "export_freeze",
+      "source_anchors": [
+        "chromarail/master.py",
+        "chromarail/recode.py",
+        "chromarail/bundle.py"
+      ]
+    },
+    {
+      "id": "receipt-boundary",
+      "anchor": "chromarail/receipt.py",
+      "entry": "inspect",
+      "distinct_outcome": "扩展独立接收证据的新形式",
+      "mechanism": "error_propagation",
+      "source_anchors": [
+        "chromarail/receipt.py",
+        "chromarail/format.py",
+        "chromarail/bundle.py",
+        "chromarail/records.py"
+      ]
+    },
+    {
+      "id": "swatch-boundary",
+      "anchor": "chromarail/swatch.py",
+      "entry": "signal",
+      "distinct_outcome": "构造用于新校准的时空目标素材",
+      "mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "chromarail/swatch.py",
+        "chromarail/clip.py",
+        "chromarail/probe.py"
+      ]
+    },
+    {
+      "id": "raster-boundary",
+      "anchor": "chromarail/png.py",
+      "entry": "rgb_image",
+      "distinct_outcome": "输出能解释置信区间的独立图像",
+      "mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "chromarail/png.py",
+        "chromarail/render.py",
+        "chromarail/color.py"
+      ]
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "source",
+      "description": "需要确认帧边界之后才注册身份",
+      "observable_failure": "无效字节出现在素材列表"
+    },
+    {
+      "workflow_id": "interpret",
+      "description": "解释随操作者调整，旧记录仍能独立找到",
+      "observable_failure": "调整源量程导致旧素材解释被覆盖"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "目标必须显示量化后回读，源显示则保留解释",
+      "observable_failure": "两路指向同一重用位图"
+    },
+    {
+      "workflow_id": "diagnostic",
+      "description": "源正确领域和显示裁剪是两个谓词且可能同时发生",
+      "observable_failure": "叠加标记把同一异常归错类"
+    },
+    {
+      "workflow_id": "scope",
+      "description": "限制横向列数仍需保留每个像素的计数",
+      "observable_failure": "局部读出混入选区外的像素或重复计数"
+    },
+    {
+      "workflow_id": "probe",
+      "description": "矩阵或量程可能让外观相近但码值原因不同",
+      "observable_failure": "只报裁过的 RGB，无法说明超限位置"
+    },
+    {
+      "workflow_id": "scan",
+      "description": "选区固定而异常会逐格出入，码值和显示异常可以重合",
+      "observable_failure": "简单相加令双重异常像素被计数两次"
+    },
+    {
+      "workflow_id": "master",
+      "description": "扫描只看选区而交接必须沿用全画幅",
+      "observable_failure": "拿选区统计充当输出结构或导出与目标回读不符"
+    },
+    {
+      "workflow_id": "reopen",
+      "description": "源解释与已完成交接需要各自独立演进",
+      "observable_failure": "新解释意外更改旧 ZIP"
+    },
+    {
+      "workflow_id": "receipt",
+      "description": "字节一致只证明取到了凭条指向的内容，仍需要码值语义证明",
+      "observable_failure": "改动媒体并重算摘要可绕过范围检查"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "clip-1",
+      "task_type": "功能开发",
+      "capability_family": "源片",
+      "subject": "clip",
+      "state": "结构完整",
+      "invariant": "帧偏移只在完整三平面到齐后公布",
+      "observable": "素材信息和逐格读共同使用相同画格数",
+      "extension_context": "按声明帧形解释扩展信号",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "chromarail/format.py",
+        "chromarail/clip.py",
+        "chromarail/swatch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/format.py",
+          "chromarail/clip.py",
+          "chromarail/swatch.py"
+        ],
+        "functions": [
+          "parse"
+        ]
+      },
+      "extension_seam_id": "clip-boundary"
+    },
+    {
+      "id": "clip-2",
+      "task_type": "功能优化",
+      "capability_family": "源片",
+      "subject": "clip",
+      "state": "结构完整",
+      "invariant": "帧偏移只在完整三平面到齐后公布",
+      "observable": "素材信息和逐格读共同使用相同画格数",
+      "extension_context": "保持新入料与既有字节身份兼容",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "chromarail/format.py",
+        "chromarail/clip.py",
+        "chromarail/swatch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/format.py",
+          "chromarail/clip.py",
+          "chromarail/swatch.py"
+        ],
+        "functions": [
+          "parse"
+        ]
+      },
+      "workflow_ids": [
+        "source"
+      ]
+    },
+    {
+      "id": "clip-3",
+      "task_type": "质量保障",
+      "capability_family": "源片",
+      "subject": "clip",
+      "state": "结构完整",
+      "invariant": "帧偏移只在完整三平面到齐后公布",
+      "observable": "素材信息和逐格读共同使用相同画格数",
+      "extension_context": "用相同帧头但不同长度对照登记与读帧",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "chromarail/format.py",
+        "chromarail/clip.py",
+        "chromarail/swatch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/format.py",
+          "chromarail/clip.py",
+          "chromarail/swatch.py"
+        ],
+        "functions": [
+          "parse"
+        ]
+      },
+      "workflow_ids": [
+        "source"
+      ]
+    },
+    {
+      "id": "clip-4",
+      "task_type": "代码重构",
+      "capability_family": "源片",
+      "subject": "clip",
+      "state": "结构完整",
+      "invariant": "帧偏移只在完整三平面到齐后公布",
+      "observable": "素材信息和逐格读共同使用相同画格数",
+      "extension_context": "让改变帧格式和读取偏移分别有清晰责任",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "chromarail/format.py",
+        "chromarail/clip.py",
+        "chromarail/swatch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/format.py",
+          "chromarail/clip.py",
+          "chromarail/swatch.py"
+        ],
+        "functions": [
+          "parse"
+        ]
+      },
+      "workflow_ids": [
+        "source"
+      ]
+    },
+    {
+      "id": "clip-5",
+      "task_type": "技术讨论",
+      "capability_family": "源片",
+      "subject": "clip",
+      "state": "结构完整",
+      "invariant": "帧偏移只在完整三平面到齐后公布",
+      "observable": "素材信息和逐格读共同使用相同画格数",
+      "extension_context": "分别界定标签声明和解码得到的事实",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "chromarail/format.py",
+        "chromarail/clip.py",
+        "chromarail/swatch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/format.py",
+          "chromarail/clip.py",
+          "chromarail/swatch.py"
+        ],
+        "functions": [
+          "parse"
+        ]
+      },
+      "workflow_ids": [
+        "source"
+      ]
+    },
+    {
+      "id": "clock-1",
+      "task_type": "功能开发",
+      "capability_family": "有理时刻",
+      "subject": "clock",
+      "state": "区间已确定",
+      "invariant": "画格时刻由帧号和分数帧率决定",
+      "observable": "探针和扫描返回相同源时间",
+      "extension_context": "派生保持源时间的外部 cue",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/clock.py",
+        "chromarail/geometry.py",
+        "chromarail/scan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/clock.py",
+          "chromarail/geometry.py",
+          "chromarail/scan.py"
+        ],
+        "functions": [
+          "timestamp"
+        ]
+      },
+      "extension_seam_id": "clock-boundary"
+    },
+    {
+      "id": "clock-2",
+      "task_type": "功能优化",
+      "capability_family": "有理时刻",
+      "subject": "clock",
+      "state": "区间已确定",
+      "invariant": "画格时刻由帧号和分数帧率决定",
+      "observable": "探针和扫描返回相同源时间",
+      "extension_context": "对短区间扫描增加可定位语义",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/clock.py",
+        "chromarail/geometry.py",
+        "chromarail/scan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/clock.py",
+          "chromarail/geometry.py",
+          "chromarail/scan.py"
+        ],
+        "functions": [
+          "timestamp"
+        ]
+      },
+      "workflow_ids": [
+        "scan"
+      ]
+    },
+    {
+      "id": "clock-3",
+      "task_type": "质量保障",
+      "capability_family": "有理时刻",
+      "subject": "clock",
+      "state": "区间已确定",
+      "invariant": "画格时刻由帧号和分数帧率决定",
+      "observable": "探针和扫描返回相同源时间",
+      "extension_context": "检查 24000/1001 及切片首尾的可逆关系",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/clock.py",
+        "chromarail/geometry.py",
+        "chromarail/scan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/clock.py",
+          "chromarail/geometry.py",
+          "chromarail/scan.py"
+        ],
+        "functions": [
+          "timestamp"
+        ]
+      },
+      "workflow_ids": [
+        "scan"
+      ]
+    },
+    {
+      "id": "clock-4",
+      "task_type": "代码重构",
+      "capability_family": "有理时刻",
+      "subject": "clock",
+      "state": "区间已确定",
+      "invariant": "画格时刻由帧号和分数帧率决定",
+      "observable": "探针和扫描返回相同源时间",
+      "extension_context": "共享时间接口而保留原始源帧索引",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/clock.py",
+        "chromarail/geometry.py",
+        "chromarail/scan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/clock.py",
+          "chromarail/geometry.py",
+          "chromarail/scan.py"
+        ],
+        "functions": [
+          "timestamp"
+        ]
+      },
+      "workflow_ids": [
+        "scan"
+      ]
+    },
+    {
+      "id": "clock-5",
+      "task_type": "技术讨论",
+      "capability_family": "有理时刻",
+      "subject": "clock",
+      "state": "区间已确定",
+      "invariant": "画格时刻由帧号和分数帧率决定",
+      "observable": "探针和扫描返回相同源时间",
+      "extension_context": "判定不同帧率接收的定位证据",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/clock.py",
+        "chromarail/geometry.py",
+        "chromarail/scan.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/clock.py",
+          "chromarail/geometry.py",
+          "chromarail/scan.py"
+        ],
+        "functions": [
+          "timestamp"
+        ]
+      },
+      "workflow_ids": [
+        "scan"
+      ]
+    },
+    {
+      "id": "roi-1",
+      "task_type": "功能开发",
+      "capability_family": "矩形窗",
+      "subject": "roi",
+      "state": "有效",
+      "invariant": "统计包含左上边界而不包含右下边界",
+      "observable": "同一矩形的样本数和掩膜坐标可对照",
+      "extension_context": "在局部区域做空间标定",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/geometry.py",
+        "chromarail/scope.py",
+        "chromarail/diagnostics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/geometry.py",
+          "chromarail/scope.py",
+          "chromarail/diagnostics.py"
+        ],
+        "functions": [
+          "indices"
+        ]
+      },
+      "extension_seam_id": "roi-boundary"
+    },
+    {
+      "id": "roi-2",
+      "task_type": "功能优化",
+      "capability_family": "矩形窗",
+      "subject": "roi",
+      "state": "有效",
+      "invariant": "统计包含左上边界而不包含右下边界",
+      "observable": "同一矩形的样本数和掩膜坐标可对照",
+      "extension_context": "提供各窗口并列比较或统一读数",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/geometry.py",
+        "chromarail/scope.py",
+        "chromarail/diagnostics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/geometry.py",
+          "chromarail/scope.py",
+          "chromarail/diagnostics.py"
+        ],
+        "functions": [
+          "indices"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "roi-3",
+      "task_type": "质量保障",
+      "capability_family": "矩形窗",
+      "subject": "roi",
+      "state": "有效",
+      "invariant": "统计包含左上边界而不包含右下边界",
+      "observable": "同一矩形的样本数和掩膜坐标可对照",
+      "extension_context": "独立检查边界与像素数",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/geometry.py",
+        "chromarail/scope.py",
+        "chromarail/diagnostics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/geometry.py",
+          "chromarail/scope.py",
+          "chromarail/diagnostics.py"
+        ],
+        "functions": [
+          "indices"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "roi-4",
+      "task_type": "代码重构",
+      "capability_family": "矩形窗",
+      "subject": "roi",
+      "state": "有效",
+      "invariant": "统计包含左上边界而不包含右下边界",
+      "observable": "同一矩形的样本数和掩膜坐标可对照",
+      "extension_context": "把画幅和选区遍历的地址决策分开",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/geometry.py",
+        "chromarail/scope.py",
+        "chromarail/diagnostics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/geometry.py",
+          "chromarail/scope.py",
+          "chromarail/diagnostics.py"
+        ],
+        "functions": [
+          "indices"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "roi-5",
+      "task_type": "技术讨论",
+      "capability_family": "矩形窗",
+      "subject": "roi",
+      "state": "有效",
+      "invariant": "统计包含左上边界而不包含右下边界",
+      "observable": "同一矩形的样本数和掩膜坐标可对照",
+      "extension_context": "说明区域样本能支持多大范围的结论",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/geometry.py",
+        "chromarail/scope.py",
+        "chromarail/diagnostics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/geometry.py",
+          "chromarail/scope.py",
+          "chromarail/diagnostics.py"
+        ],
+        "functions": [
+          "indices"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "encoding-1",
+      "task_type": "功能开发",
+      "capability_family": "档位",
+      "subject": "encoding",
+      "state": "源目标已确定",
+      "invariant": "源解释与目标编码明确区分",
+      "observable": "用同一码值切换源档后可观察不同像素值",
+      "extension_context": "加入信号解释的可控新来源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/encoding.py",
+        "chromarail/revision.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/encoding.py",
+          "chromarail/revision.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "encoding"
+        ]
+      },
+      "extension_seam_id": "encoding-boundary"
+    },
+    {
+      "id": "encoding-2",
+      "task_type": "功能优化",
+      "capability_family": "档位",
+      "subject": "encoding",
+      "state": "源目标已确定",
+      "invariant": "源解释与目标编码明确区分",
+      "observable": "用同一码值切换源档后可观察不同像素值",
+      "extension_context": "新解释时保留同素材浏览定位",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/encoding.py",
+        "chromarail/revision.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/encoding.py",
+          "chromarail/revision.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "encoding"
+        ]
+      },
+      "workflow_ids": [
+        "interpret"
+      ]
+    },
+    {
+      "id": "encoding-3",
+      "task_type": "质量保障",
+      "capability_family": "档位",
+      "subject": "encoding",
+      "state": "源目标已确定",
+      "invariant": "源解释与目标编码明确区分",
+      "observable": "用同一码值切换源档后可观察不同像素值",
+      "extension_context": "以范围极值检验档位误读",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/encoding.py",
+        "chromarail/revision.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/encoding.py",
+          "chromarail/revision.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "encoding"
+        ]
+      },
+      "workflow_ids": [
+        "interpret"
+      ]
+    },
+    {
+      "id": "encoding-4",
+      "task_type": "代码重构",
+      "capability_family": "档位",
+      "subject": "encoding",
+      "state": "源目标已确定",
+      "invariant": "源解释与目标编码明确区分",
+      "observable": "用同一码值切换源档后可观察不同像素值",
+      "extension_context": "分开编码事实与面向用户的信息",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/encoding.py",
+        "chromarail/revision.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/encoding.py",
+          "chromarail/revision.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "encoding"
+        ]
+      },
+      "workflow_ids": [
+        "interpret"
+      ]
+    },
+    {
+      "id": "encoding-5",
+      "task_type": "技术讨论",
+      "capability_family": "档位",
+      "subject": "encoding",
+      "state": "源目标已确定",
+      "invariant": "源解释与目标编码明确区分",
+      "observable": "用同一码值切换源档后可观察不同像素值",
+      "extension_context": "判定容器猜测和外部声明的采用顺序",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/encoding.py",
+        "chromarail/revision.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/encoding.py",
+          "chromarail/revision.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "encoding"
+        ]
+      },
+      "workflow_ids": [
+        "interpret"
+      ]
+    },
+    {
+      "id": "sample-1",
+      "task_type": "功能开发",
+      "capability_family": "源像素",
+      "subject": "sample",
+      "state": "读取原值",
+      "invariant": "码值越界和显示裁剪分别判定",
+      "observable": "探针同时给出两个三通道方向数组",
+      "extension_context": "从色差空间估计独立派生画面",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/color.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/color.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "sample"
+        ]
+      },
+      "extension_seam_id": "sample-boundary"
+    },
+    {
+      "id": "sample-2",
+      "task_type": "功能优化",
+      "capability_family": "源像素",
+      "subject": "sample",
+      "state": "读取原值",
+      "invariant": "码值越界和显示裁剪分别判定",
+      "observable": "探针同时给出两个三通道方向数组",
+      "extension_context": "给取样工作流追加跨帧同一区域的证据",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/color.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/color.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "sample"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "sample-3",
+      "task_type": "质量保障",
+      "capability_family": "源像素",
+      "subject": "sample",
+      "state": "读取原值",
+      "invariant": "码值越界和显示裁剪分别判定",
+      "observable": "探针同时给出两个三通道方向数组",
+      "extension_context": "构造同一码值合法而显示裁剪的判别输入",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/color.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/color.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "sample"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "sample-4",
+      "task_type": "代码重构",
+      "capability_family": "源像素",
+      "subject": "sample",
+      "state": "读取原值",
+      "invariant": "码值越界和显示裁剪分别判定",
+      "observable": "探针同时给出两个三通道方向数组",
+      "extension_context": "分清解释前值和量化后值的共享边界",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/color.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/color.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "sample"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "sample-5",
+      "task_type": "技术讨论",
+      "capability_family": "源像素",
+      "subject": "sample",
+      "state": "读取原值",
+      "invariant": "码值越界和显示裁剪分别判定",
+      "observable": "探针同时给出两个三通道方向数组",
+      "extension_context": "判断像素级读数能证明的异常类型",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/color.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/color.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "sample"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "recode-1",
+      "task_type": "功能开发",
+      "capability_family": "目标平面",
+      "subject": "recode",
+      "state": "目标已量化",
+      "invariant": "目标码值取整后仍属于目标范围",
+      "observable": "目标渲染由量化后码值重新解到 RGB",
+      "extension_context": "为更高源精度增加量化交付",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/recode.py",
+        "chromarail/color.py",
+        "chromarail/master.py",
+        "chromarail/render.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/recode.py",
+          "chromarail/color.py",
+          "chromarail/master.py",
+          "chromarail/render.py"
+        ],
+        "functions": [
+          "target_frame"
+        ]
+      },
+      "extension_seam_id": "recode-boundary"
+    },
+    {
+      "id": "recode-2",
+      "task_type": "功能优化",
+      "capability_family": "目标平面",
+      "subject": "recode",
+      "state": "目标已量化",
+      "invariant": "目标码值取整后仍属于目标范围",
+      "observable": "目标渲染由量化后码值重新解到 RGB",
+      "extension_context": "路径增加预审但继续保留最终量化结果",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/recode.py",
+        "chromarail/color.py",
+        "chromarail/master.py",
+        "chromarail/render.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/recode.py",
+          "chromarail/color.py",
+          "chromarail/master.py",
+          "chromarail/render.py"
+        ],
+        "functions": [
+          "target_frame"
+        ]
+      },
+      "workflow_ids": [
+        "master"
+      ]
+    },
+    {
+      "id": "recode-3",
+      "task_type": "质量保障",
+      "capability_family": "目标平面",
+      "subject": "recode",
+      "state": "目标已量化",
+      "invariant": "目标码值取整后仍属于目标范围",
+      "observable": "目标渲染由量化后码值重新解到 RGB",
+      "extension_context": "用离边界不足一码的输入识别重复量化",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/recode.py",
+        "chromarail/color.py",
+        "chromarail/master.py",
+        "chromarail/render.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/recode.py",
+          "chromarail/color.py",
+          "chromarail/master.py",
+          "chromarail/render.py"
+        ],
+        "functions": [
+          "target_frame"
+        ]
+      },
+      "workflow_ids": [
+        "master"
+      ]
+    },
+    {
+      "id": "recode-4",
+      "task_type": "代码重构",
+      "capability_family": "目标平面",
+      "subject": "recode",
+      "state": "目标已量化",
+      "invariant": "目标码值取整后仍属于目标范围",
+      "observable": "目标渲染由量化后码值重新解到 RGB",
+      "extension_context": "让目标平面生成与报告布局相互独立",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/recode.py",
+        "chromarail/color.py",
+        "chromarail/master.py",
+        "chromarail/render.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/recode.py",
+          "chromarail/color.py",
+          "chromarail/master.py",
+          "chromarail/render.py"
+        ],
+        "functions": [
+          "target_frame"
+        ]
+      },
+      "workflow_ids": [
+        "master"
+      ]
+    },
+    {
+      "id": "recode-5",
+      "task_type": "技术讨论",
+      "capability_family": "目标平面",
+      "subject": "recode",
+      "state": "目标已量化",
+      "invariant": "目标码值取整后仍属于目标范围",
+      "observable": "目标渲染由量化后码值重新解到 RGB",
+      "extension_context": "比较离线样带和实际现场接收证据的精细程度",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/recode.py",
+        "chromarail/color.py",
+        "chromarail/master.py",
+        "chromarail/render.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/recode.py",
+          "chromarail/color.py",
+          "chromarail/master.py",
+          "chromarail/render.py"
+        ],
+        "functions": [
+          "target_frame"
+        ]
+      },
+      "workflow_ids": [
+        "master"
+      ]
+    },
+    {
+      "id": "mask-1",
+      "task_type": "功能开发",
+      "capability_family": "异常遮罩",
+      "subject": "mask",
+      "state": "已标记",
+      "invariant": "码值越界比显示裁剪颜色优先",
+      "observable": "同一源点可单独解释裁剪原因",
+      "extension_context": "输出另一种像素级复核图层",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/render.py",
+        "chromarail/probe.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/render.py",
+          "chromarail/probe.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "image"
+        ]
+      },
+      "extension_seam_id": "mask-boundary"
+    },
+    {
+      "id": "mask-2",
+      "task_type": "功能优化",
+      "capability_family": "异常遮罩",
+      "subject": "mask",
+      "state": "已标记",
+      "invariant": "码值越界比显示裁剪颜色优先",
+      "observable": "同一源点可单独解释裁剪原因",
+      "extension_context": "把显示标记纳入源和目标对照判断",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/render.py",
+        "chromarail/probe.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/render.py",
+          "chromarail/probe.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "image"
+        ]
+      },
+      "workflow_ids": [
+        "diagnostic"
+      ]
+    },
+    {
+      "id": "mask-3",
+      "task_type": "质量保障",
+      "capability_family": "异常遮罩",
+      "subject": "mask",
+      "state": "已标记",
+      "invariant": "码值越界比显示裁剪颜色优先",
+      "observable": "同一源点可单独解释裁剪原因",
+      "extension_context": "分别造有重叠和无重叠的两种异常",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/render.py",
+        "chromarail/probe.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/render.py",
+          "chromarail/probe.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "image"
+        ]
+      },
+      "workflow_ids": [
+        "diagnostic"
+      ]
+    },
+    {
+      "id": "mask-4",
+      "task_type": "代码重构",
+      "capability_family": "异常遮罩",
+      "subject": "mask",
+      "state": "已标记",
+      "invariant": "码值越界比显示裁剪颜色优先",
+      "observable": "同一源点可单独解释裁剪原因",
+      "extension_context": "集中颜色标记和源诊断语义的责任",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/render.py",
+        "chromarail/probe.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/render.py",
+          "chromarail/probe.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "image"
+        ]
+      },
+      "workflow_ids": [
+        "diagnostic"
+      ]
+    },
+    {
+      "id": "mask-5",
+      "task_type": "技术讨论",
+      "capability_family": "异常遮罩",
+      "subject": "mask",
+      "state": "已标记",
+      "invariant": "码值越界比显示裁剪颜色优先",
+      "observable": "同一源点可单独解释裁剪原因",
+      "extension_context": "解释标记污染有多少来自矩阵解释",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "chromarail/render.py",
+        "chromarail/probe.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/render.py",
+          "chromarail/probe.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "image"
+        ]
+      },
+      "workflow_ids": [
+        "diagnostic"
+      ]
+    },
+    {
+      "id": "histogram-1",
+      "task_type": "功能开发",
+      "capability_family": "通道分布",
+      "subject": "histogram",
+      "state": "已累计",
+      "invariant": "通道原值每像素一次",
+      "observable": "各通道计数总和等于选区像素量",
+      "extension_context": "以区域分布开展独立的信号计量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/histogram.py",
+        "chromarail/scope.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/histogram.py",
+          "chromarail/scope.py"
+        ],
+        "functions": [
+          "measure"
+        ]
+      },
+      "extension_seam_id": "histogram-boundary"
+    },
+    {
+      "id": "histogram-2",
+      "task_type": "功能优化",
+      "capability_family": "通道分布",
+      "subject": "histogram",
+      "state": "已累计",
+      "invariant": "通道原值每像素一次",
+      "observable": "各通道计数总和等于选区像素量",
+      "extension_context": "让不同窗口报告具有可比性",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/histogram.py",
+        "chromarail/scope.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/histogram.py",
+          "chromarail/scope.py"
+        ],
+        "functions": [
+          "measure"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "histogram-3",
+      "task_type": "质量保障",
+      "capability_family": "通道分布",
+      "subject": "histogram",
+      "state": "已累计",
+      "invariant": "通道原值每像素一次",
+      "observable": "各通道计数总和等于选区像素量",
+      "extension_context": "造稀有极值区发现统计截断",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/histogram.py",
+        "chromarail/scope.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/histogram.py",
+          "chromarail/scope.py"
+        ],
+        "functions": [
+          "measure"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "histogram-4",
+      "task_type": "代码重构",
+      "capability_family": "通道分布",
+      "subject": "histogram",
+      "state": "已累计",
+      "invariant": "通道原值每像素一次",
+      "observable": "各通道计数总和等于选区像素量",
+      "extension_context": "建立独立于报告渲染的计数层",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/histogram.py",
+        "chromarail/scope.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/histogram.py",
+          "chromarail/scope.py"
+        ],
+        "functions": [
+          "measure"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "histogram-5",
+      "task_type": "技术讨论",
+      "capability_family": "通道分布",
+      "subject": "histogram",
+      "state": "已累计",
+      "invariant": "通道原值每像素一次",
+      "observable": "各通道计数总和等于选区像素量",
+      "extension_context": "估计极值与百分位证据适用的复核范围",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/histogram.py",
+        "chromarail/scope.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/histogram.py",
+          "chromarail/scope.py"
+        ],
+        "functions": [
+          "measure"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "waveform-1",
+      "task_type": "功能开发",
+      "capability_family": "亮度波形",
+      "subject": "waveform",
+      "state": "已分桶",
+      "invariant": "横向列压缩仍保留每像素贡献",
+      "observable": "波形点次数总和等于选区像素总数",
+      "extension_context": "在空间仪表中增加独立参照",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/waveform.py",
+        "chromarail/scope.py",
+        "chromarail/web/scopes.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/waveform.py",
+          "chromarail/scope.py",
+          "chromarail/web/scopes.js"
+        ],
+        "functions": [
+          "Waveform"
+        ]
+      },
+      "extension_seam_id": "waveform-boundary"
+    },
+    {
+      "id": "waveform-2",
+      "task_type": "功能优化",
+      "capability_family": "亮度波形",
+      "subject": "waveform",
+      "state": "已分桶",
+      "invariant": "横向列压缩仍保留每像素贡献",
+      "observable": "波形点次数总和等于选区像素总数",
+      "extension_context": "多窗口重叠时保持坐标和面积可读",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/waveform.py",
+        "chromarail/scope.py",
+        "chromarail/web/scopes.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/waveform.py",
+          "chromarail/scope.py",
+          "chromarail/web/scopes.js"
+        ],
+        "functions": [
+          "Waveform"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "waveform-3",
+      "task_type": "质量保障",
+      "capability_family": "亮度波形",
+      "subject": "waveform",
+      "state": "已分桶",
+      "invariant": "横向列压缩仍保留每像素贡献",
+      "observable": "波形点次数总和等于选区像素总数",
+      "extension_context": "用奇数宽跨桶检验分桶边缘",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/waveform.py",
+        "chromarail/scope.py",
+        "chromarail/web/scopes.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/waveform.py",
+          "chromarail/scope.py",
+          "chromarail/web/scopes.js"
+        ],
+        "functions": [
+          "Waveform"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "waveform-4",
+      "task_type": "代码重构",
+      "capability_family": "亮度波形",
+      "subject": "waveform",
+      "state": "已分桶",
+      "invariant": "横向列压缩仍保留每像素贡献",
+      "observable": "波形点次数总和等于选区像素总数",
+      "extension_context": "分离域坐标分桶与画布显示坐标",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/waveform.py",
+        "chromarail/scope.py",
+        "chromarail/web/scopes.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/waveform.py",
+          "chromarail/scope.py",
+          "chromarail/web/scopes.js"
+        ],
+        "functions": [
+          "Waveform"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "waveform-5",
+      "task_type": "技术讨论",
+      "capability_family": "亮度波形",
+      "subject": "waveform",
+      "state": "已分桶",
+      "invariant": "横向列压缩仍保留每像素贡献",
+      "observable": "波形点次数总和等于选区像素总数",
+      "extension_context": "比较屏幕仪表和接收端数值证据成本",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "chromarail/waveform.py",
+        "chromarail/scope.py",
+        "chromarail/web/scopes.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/waveform.py",
+          "chromarail/scope.py",
+          "chromarail/web/scopes.js"
+        ],
+        "functions": [
+          "Waveform"
+        ]
+      },
+      "workflow_ids": [
+        "scope"
+      ]
+    },
+    {
+      "id": "scan-1",
+      "task_type": "功能开发",
+      "capability_family": "逐帧异常",
+      "subject": "scan",
+      "state": "时间序列",
+      "invariant": "源超限与裁剪并集不会双计",
+      "observable": "区间每格含三样计数及源时间",
+      "extension_context": "加入亮暗闪变证据的时空判别",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/scan.py",
+        "chromarail/diagnostics.py",
+        "chromarail/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/scan.py",
+          "chromarail/diagnostics.py",
+          "chromarail/clock.py"
+        ],
+        "functions": [
+          "count_frame"
+        ]
+      },
+      "extension_seam_id": "scan-boundary"
+    },
+    {
+      "id": "scan-2",
+      "task_type": "功能优化",
+      "capability_family": "逐帧异常",
+      "subject": "scan",
+      "state": "时间序列",
+      "invariant": "源超限与裁剪并集不会双计",
+      "observable": "区间每格含三样计数及源时间",
+      "extension_context": "将零碎扫描点组织为可定位区段",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/scan.py",
+        "chromarail/diagnostics.py",
+        "chromarail/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/scan.py",
+          "chromarail/diagnostics.py",
+          "chromarail/clock.py"
+        ],
+        "functions": [
+          "count_frame"
+        ]
+      },
+      "workflow_ids": [
+        "scan"
+      ]
+    },
+    {
+      "id": "scan-3",
+      "task_type": "质量保障",
+      "capability_family": "逐帧异常",
+      "subject": "scan",
+      "state": "时间序列",
+      "invariant": "源超限与裁剪并集不会双计",
+      "observable": "区间每格含三样计数及源时间",
+      "extension_context": "构造重合像素同时异常且总数有限",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/scan.py",
+        "chromarail/diagnostics.py",
+        "chromarail/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/scan.py",
+          "chromarail/diagnostics.py",
+          "chromarail/clock.py"
+        ],
+        "functions": [
+          "count_frame"
+        ]
+      },
+      "workflow_ids": [
+        "scan"
+      ]
+    },
+    {
+      "id": "scan-4",
+      "task_type": "代码重构",
+      "capability_family": "逐帧异常",
+      "subject": "scan",
+      "state": "时间序列",
+      "invariant": "源超限与裁剪并集不会双计",
+      "observable": "区间每格含三样计数及源时间",
+      "extension_context": "让画格诊断数据和区间组织有独立生命周期",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/scan.py",
+        "chromarail/diagnostics.py",
+        "chromarail/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/scan.py",
+          "chromarail/diagnostics.py",
+          "chromarail/clock.py"
+        ],
+        "functions": [
+          "count_frame"
+        ]
+      },
+      "workflow_ids": [
+        "scan"
+      ]
+    },
+    {
+      "id": "scan-5",
+      "task_type": "技术讨论",
+      "capability_family": "逐帧异常",
+      "subject": "scan",
+      "state": "时间序列",
+      "invariant": "源超限与裁剪并集不会双计",
+      "observable": "区间每格含三样计数及源时间",
+      "extension_context": "判断新审片证据应支持逐帧还是段级复查",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "chromarail/scan.py",
+        "chromarail/diagnostics.py",
+        "chromarail/clock.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/scan.py",
+          "chromarail/diagnostics.py",
+          "chromarail/clock.py"
+        ],
+        "functions": [
+          "count_frame"
+        ]
+      },
+      "workflow_ids": [
+        "scan"
+      ]
+    },
+    {
+      "id": "revision-1",
+      "task_type": "功能开发",
+      "capability_family": "编码解释",
+      "subject": "revision",
+      "state": "已编号",
+      "invariant": "同源和设置生成同一记录",
+      "observable": "相异目标档保持可访问的记录",
+      "extension_context": "串接有审阅意义的新解释签注",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "chromarail/revision.py",
+        "chromarail/records.py",
+        "chromarail/vault.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/revision.py",
+          "chromarail/records.py",
+          "chromarail/vault.py"
+        ],
+        "functions": [
+          "create"
+        ]
+      },
+      "extension_seam_id": "revision-boundary"
+    },
+    {
+      "id": "revision-2",
+      "task_type": "功能优化",
+      "capability_family": "编码解释",
+      "subject": "revision",
+      "state": "已编号",
+      "invariant": "同源和设置生成同一记录",
+      "observable": "相异目标档保持可访问的记录",
+      "extension_context": "对照多个解释时不覆盖旧读数",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "chromarail/revision.py",
+        "chromarail/records.py",
+        "chromarail/vault.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/revision.py",
+          "chromarail/records.py",
+          "chromarail/vault.py"
+        ],
+        "functions": [
+          "create"
+        ]
+      },
+      "workflow_ids": [
+        "interpret"
+      ]
+    },
+    {
+      "id": "revision-3",
+      "task_type": "质量保障",
+      "capability_family": "编码解释",
+      "subject": "revision",
+      "state": "已编号",
+      "invariant": "同源和设置生成同一记录",
+      "observable": "相异目标档保持可访问的记录",
+      "extension_context": "独立核验重复与改变参数的记录身份",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "chromarail/revision.py",
+        "chromarail/records.py",
+        "chromarail/vault.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/revision.py",
+          "chromarail/records.py",
+          "chromarail/vault.py"
+        ],
+        "functions": [
+          "create"
+        ]
+      },
+      "workflow_ids": [
+        "interpret"
+      ]
+    },
+    {
+      "id": "revision-4",
+      "task_type": "代码重构",
+      "capability_family": "编码解释",
+      "subject": "revision",
+      "state": "已编号",
+      "invariant": "同源和设置生成同一记录",
+      "observable": "相异目标档保持可访问的记录",
+      "extension_context": "把工作区存取和编码解析的依赖显式化",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "chromarail/revision.py",
+        "chromarail/records.py",
+        "chromarail/vault.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/revision.py",
+          "chromarail/records.py",
+          "chromarail/vault.py"
+        ],
+        "functions": [
+          "create"
+        ]
+      },
+      "workflow_ids": [
+        "interpret"
+      ]
+    },
+    {
+      "id": "revision-5",
+      "task_type": "技术讨论",
+      "capability_family": "编码解释",
+      "subject": "revision",
+      "state": "已编号",
+      "invariant": "同源和设置生成同一记录",
+      "observable": "相异目标档保持可访问的记录",
+      "extension_context": "分析解释身份是否足以作为交付保真声明",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "chromarail/revision.py",
+        "chromarail/records.py",
+        "chromarail/vault.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/revision.py",
+          "chromarail/records.py",
+          "chromarail/vault.py"
+        ],
+        "functions": [
+          "create"
+        ]
+      },
+      "workflow_ids": [
+        "interpret"
+      ]
+    },
+    {
+      "id": "master-1",
+      "task_type": "功能开发",
+      "capability_family": "已完成交接",
+      "subject": "master",
+      "state": "已归档",
+      "invariant": "完整画幅播放，目标码值由选定区间生成",
+      "observable": "同解释与区间重复导出相同 ZIP",
+      "extension_context": "交付新校准成分与画格对应",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "chromarail/master.py",
+        "chromarail/recode.py",
+        "chromarail/bundle.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/master.py",
+          "chromarail/recode.py",
+          "chromarail/bundle.py"
+        ],
+        "functions": [
+          "materialize"
+        ]
+      },
+      "extension_seam_id": "master-boundary"
+    },
+    {
+      "id": "master-2",
+      "task_type": "功能优化",
+      "capability_family": "已完成交接",
+      "subject": "master",
+      "state": "已归档",
+      "invariant": "完整画幅播放，目标码值由选定区间生成",
+      "observable": "同解释与区间重复导出相同 ZIP",
+      "extension_context": "扩展交接选段的行为与可审阅结果",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "chromarail/master.py",
+        "chromarail/recode.py",
+        "chromarail/bundle.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/master.py",
+          "chromarail/recode.py",
+          "chromarail/bundle.py"
+        ],
+        "functions": [
+          "materialize"
+        ]
+      },
+      "workflow_ids": [
+        "master"
+      ]
+    },
+    {
+      "id": "master-3",
+      "task_type": "质量保障",
+      "capability_family": "已完成交接",
+      "subject": "master",
+      "state": "已归档",
+      "invariant": "完整画幅播放，目标码值由选定区间生成",
+      "observable": "同解释与区间重复导出相同 ZIP",
+      "extension_context": "检查字节一致而时长错误的凭条",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "chromarail/master.py",
+        "chromarail/recode.py",
+        "chromarail/bundle.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/master.py",
+          "chromarail/recode.py",
+          "chromarail/bundle.py"
+        ],
+        "functions": [
+          "materialize"
+        ]
+      },
+      "workflow_ids": [
+        "master"
+      ]
+    },
+    {
+      "id": "master-4",
+      "task_type": "代码重构",
+      "capability_family": "已完成交接",
+      "subject": "master",
+      "state": "已归档",
+      "invariant": "完整画幅播放，目标码值由选定区间生成",
+      "observable": "同解释与区间重复导出相同 ZIP",
+      "extension_context": "分开媒体产出与交接存储协议",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "chromarail/master.py",
+        "chromarail/recode.py",
+        "chromarail/bundle.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/master.py",
+          "chromarail/recode.py",
+          "chromarail/bundle.py"
+        ],
+        "functions": [
+          "materialize"
+        ]
+      },
+      "workflow_ids": [
+        "master"
+      ]
+    },
+    {
+      "id": "master-5",
+      "task_type": "技术讨论",
+      "capability_family": "已完成交接",
+      "subject": "master",
+      "state": "已归档",
+      "invariant": "完整画幅播放，目标码值由选定区间生成",
+      "observable": "同解释与区间重复导出相同 ZIP",
+      "extension_context": "比较带源见证和无源交接的接收承诺",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "chromarail/master.py",
+        "chromarail/recode.py",
+        "chromarail/bundle.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/master.py",
+          "chromarail/recode.py",
+          "chromarail/bundle.py"
+        ],
+        "functions": [
+          "materialize"
+        ]
+      },
+      "workflow_ids": [
+        "master"
+      ]
+    },
+    {
+      "id": "receipt-1",
+      "task_type": "功能开发",
+      "capability_family": "接收证据",
+      "subject": "receipt",
+      "state": "已复核",
+      "invariant": "摘要正确也需实际码值合法",
+      "observable": "已重算摘要的超范围视频仍被拒",
+      "extension_context": "扩展独立接收证据的新形式",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "chromarail/receipt.py",
+        "chromarail/format.py",
+        "chromarail/bundle.py",
+        "chromarail/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/receipt.py",
+          "chromarail/format.py",
+          "chromarail/bundle.py",
+          "chromarail/records.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "extension_seam_id": "receipt-boundary"
+    },
+    {
+      "id": "receipt-2",
+      "task_type": "功能优化",
+      "capability_family": "接收证据",
+      "subject": "receipt",
+      "state": "已复核",
+      "invariant": "摘要正确也需实际码值合法",
+      "observable": "已重算摘要的超范围视频仍被拒",
+      "extension_context": "重开复核时显示可实际验证的读数",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "chromarail/receipt.py",
+        "chromarail/format.py",
+        "chromarail/bundle.py",
+        "chromarail/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/receipt.py",
+          "chromarail/format.py",
+          "chromarail/bundle.py",
+          "chromarail/records.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "workflow_ids": [
+        "receipt"
+      ]
+    },
+    {
+      "id": "receipt-3",
+      "task_type": "质量保障",
+      "capability_family": "接收证据",
+      "subject": "receipt",
+      "state": "已复核",
+      "invariant": "摘要正确也需实际码值合法",
+      "observable": "已重算摘要的超范围视频仍被拒",
+      "extension_context": "正交验证容器、摘要、量程和目标解释",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "chromarail/receipt.py",
+        "chromarail/format.py",
+        "chromarail/bundle.py",
+        "chromarail/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/receipt.py",
+          "chromarail/format.py",
+          "chromarail/bundle.py",
+          "chromarail/records.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "workflow_ids": [
+        "receipt"
+      ]
+    },
+    {
+      "id": "receipt-4",
+      "task_type": "代码重构",
+      "capability_family": "接收证据",
+      "subject": "receipt",
+      "state": "已复核",
+      "invariant": "摘要正确也需实际码值合法",
+      "observable": "已重算摘要的超范围视频仍被拒",
+      "extension_context": "保留具体拒绝原因的归属",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "chromarail/receipt.py",
+        "chromarail/format.py",
+        "chromarail/bundle.py",
+        "chromarail/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/receipt.py",
+          "chromarail/format.py",
+          "chromarail/bundle.py",
+          "chromarail/records.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "workflow_ids": [
+        "receipt"
+      ]
+    },
+    {
+      "id": "receipt-5",
+      "task_type": "技术讨论",
+      "capability_family": "接收证据",
+      "subject": "receipt",
+      "state": "已复核",
+      "invariant": "摘要正确也需实际码值合法",
+      "observable": "已重算摘要的超范围视频仍被拒",
+      "extension_context": "决定可公开的最小见证与保密边界",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "chromarail/receipt.py",
+        "chromarail/format.py",
+        "chromarail/bundle.py",
+        "chromarail/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/receipt.py",
+          "chromarail/format.py",
+          "chromarail/bundle.py",
+          "chromarail/records.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "workflow_ids": [
+        "receipt"
+      ]
+    },
+    {
+      "id": "swatch-1",
+      "task_type": "功能开发",
+      "capability_family": "合成样带",
+      "subject": "swatch",
+      "state": "逐格生成",
+      "invariant": "移动窄斑具有确定的源坐标与码值",
+      "observable": "帧 3 单点探针能读到超白块 246",
+      "extension_context": "构造用于新校准的时空目标素材",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "chromarail/swatch.py",
+        "chromarail/clip.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/swatch.py",
+          "chromarail/clip.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "signal"
+        ]
+      },
+      "extension_seam_id": "swatch-boundary"
+    },
+    {
+      "id": "swatch-2",
+      "task_type": "功能优化",
+      "capability_family": "合成样带",
+      "subject": "swatch",
+      "state": "逐格生成",
+      "invariant": "移动窄斑具有确定的源坐标与码值",
+      "observable": "帧 3 单点探针能读到超白块 246",
+      "extension_context": "让探针沿移动窄斑继续判断身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "chromarail/swatch.py",
+        "chromarail/clip.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/swatch.py",
+          "chromarail/clip.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "signal"
+        ]
+      },
+      "workflow_ids": [
+        "source"
+      ]
+    },
+    {
+      "id": "swatch-3",
+      "task_type": "质量保障",
+      "capability_family": "合成样带",
+      "subject": "swatch",
+      "state": "逐格生成",
+      "invariant": "移动窄斑具有确定的源坐标与码值",
+      "observable": "帧 3 单点探针能读到超白块 246",
+      "extension_context": "用已知精确样带事实建立非自证预言",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "chromarail/swatch.py",
+        "chromarail/clip.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/swatch.py",
+          "chromarail/clip.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "signal"
+        ]
+      },
+      "workflow_ids": [
+        "source"
+      ]
+    },
+    {
+      "id": "swatch-4",
+      "task_type": "代码重构",
+      "capability_family": "合成样带",
+      "subject": "swatch",
+      "state": "逐格生成",
+      "invariant": "移动窄斑具有确定的源坐标与码值",
+      "observable": "帧 3 单点探针能读到超白块 246",
+      "extension_context": "统一图卡输入与真实入料的坐标语义",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "chromarail/swatch.py",
+        "chromarail/clip.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/swatch.py",
+          "chromarail/clip.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "signal"
+        ]
+      },
+      "workflow_ids": [
+        "source"
+      ]
+    },
+    {
+      "id": "swatch-5",
+      "task_type": "技术讨论",
+      "capability_family": "合成样带",
+      "subject": "swatch",
+      "state": "逐格生成",
+      "invariant": "移动窄斑具有确定的源坐标与码值",
+      "observable": "帧 3 单点探针能读到超白块 246",
+      "extension_context": "分析图卡足够证明的交付范围",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "chromarail/swatch.py",
+        "chromarail/clip.py",
+        "chromarail/probe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/swatch.py",
+          "chromarail/clip.py",
+          "chromarail/probe.py"
+        ],
+        "functions": [
+          "signal"
+        ]
+      },
+      "workflow_ids": [
+        "source"
+      ]
+    },
+    {
+      "id": "raster-1",
+      "task_type": "功能开发",
+      "capability_family": "校样位图",
+      "subject": "raster",
+      "state": "已渲染",
+      "invariant": "显示模拟离开无损目标信号域",
+      "observable": "PNG 和三平面 Y4M 需要分开读回",
+      "extension_context": "输出能解释置信区间的独立图像",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "chromarail/png.py",
+        "chromarail/render.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/png.py",
+          "chromarail/render.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "rgb_image"
+        ]
+      },
+      "extension_seam_id": "raster-boundary"
+    },
+    {
+      "id": "raster-2",
+      "task_type": "功能优化",
+      "capability_family": "校样位图",
+      "subject": "raster",
+      "state": "已渲染",
+      "invariant": "显示模拟离开无损目标信号域",
+      "observable": "PNG 和三平面 Y4M 需要分开读回",
+      "extension_context": "在校样中嵌套相邻像素读数而保留原坐标",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "chromarail/png.py",
+        "chromarail/render.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/png.py",
+          "chromarail/render.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "rgb_image"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "raster-3",
+      "task_type": "质量保障",
+      "capability_family": "校样位图",
+      "subject": "raster",
+      "state": "已渲染",
+      "invariant": "显示模拟离开无损目标信号域",
+      "observable": "PNG 和三平面 Y4M 需要分开读回",
+      "extension_context": "独立解 PNG 验证显示与目标量化回读",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "chromarail/png.py",
+        "chromarail/render.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/png.py",
+          "chromarail/render.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "rgb_image"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "raster-4",
+      "task_type": "代码重构",
+      "capability_family": "校样位图",
+      "subject": "raster",
+      "state": "已渲染",
+      "invariant": "显示模拟离开无损目标信号域",
+      "observable": "PNG 和三平面 Y4M 需要分开读回",
+      "extension_context": "分离 PNG 字节装配和信号显示性质",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "chromarail/png.py",
+        "chromarail/render.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/png.py",
+          "chromarail/render.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "rgb_image"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "raster-5",
+      "task_type": "技术讨论",
+      "capability_family": "校样位图",
+      "subject": "raster",
+      "state": "已渲染",
+      "invariant": "显示模拟离开无损目标信号域",
+      "observable": "PNG 和三平面 Y4M 需要分开读回",
+      "extension_context": "比较位图见证和精确码值样带的适用性",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "chromarail/png.py",
+        "chromarail/render.py",
+        "chromarail/color.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "chromarail/png.py",
+          "chromarail/render.py",
+          "chromarail/color.py"
+        ],
+        "functions": [
+          "rgb_image"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    }
+  ]
+}
